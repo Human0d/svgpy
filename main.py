@@ -1,29 +1,52 @@
 #!/usr/bin/python
+import sys
+import os
 
-# read the cmd file, divide text into commands
+# read the cmd file, divide text into a list 'cmd'
 with open('cmd', 'r', encoding='utf-8') as file:
     cmd = (file.read()).split(';')
 print(cmd)
 
+
 svgW=200
 svgH=200
-with open('output.svg', 'w', encoding='utf-8') as file:
+
+tmpFileName = '#tmp.svg'
+outputFileName = 'output.svg'
+
+if os.path.exists(tmpFileName):
+    os.remove(tmpFileName)
+
+with open(tmpFileName, 'w', encoding='utf-8') as file:
             file.write('<svg width=\"' +str(svgW)+ '\" height=\"' +str(svgH)+ '\">\n')
+
+
+ifError = False
+
 
 # FUNC DEFINITION PART
 def dot(x,y,r,colorHEX):
 
     if (isinstance(x, int) & isinstance(y, int) & isinstance(r,int) & isinstance(colorHEX,str)):
-        with open('output.svg', 'a', encoding='utf-8') as file:
+        with open(tmpFileName, 'a', encoding='utf-8') as file:
             file.write('<circle cx=\"' +str(x)+ '\" cy=\"' +str(y)+ '\" r=\"' +str(r)+ '\" fill=\"' +colorHEX+ '\"/>\n')
 
     else:
-        print("ERROR: dot(" +str(x)+ "," +str(y)+ "," +str(r)+ "): type error")
-        return 1
+        print("ERROR: dot(" +str(x)+ "," +str(y)+ "," +str(r)+ "," +str(colorHEX)+ "): type error")
+        ifError = True
 
+def line(x1,y1,x2,y2,width,colorHEX):
+    if (isinstance(x1,int) & isinstance(y1,int) & isinstance(x2,int) & isinstance(y2,int) & isinstance(width,int) & isinstance(colorHEX,str)):
+        with open(tmpFileName, 'a', encoding='utf-8') as file:
+            file.write('<line x1=\"' +str(x1)+ '\" y1=\"' +str(y1)+ '\" x2=\"' +str(x2)+ '\" y2=\"' +str(y2)+ '\" stroke-width=\"' +str(width)+ '\" stroke=\"' +colorHEX+ '\" />\n')
+    else:
+        print("ERROR: line(" +str(x1)+ ',' +str(y1)+ ',' +str(x2)+ ',' +str(y2)+ ',' +str(width)+ ',' +colorHEX+ '): type error')
+        ifError = True
+    
 # DETECT PART
 cmd_map ={
     "dot": dot,
+    'line': line,
 }
 
 def isIntConvertible(v):
@@ -33,15 +56,31 @@ def isIntConvertible(v):
     except (ValueError, TypeError):
         return False
 
+def rmCharInStr(txt, char):
+    txtList = list(txt)
+    txtDelIndex = []
+    i = 0
+    for i in range(len(txtList)):
+        if txt[i] == char:
+            txtDelIndex.append(i)
+        i += 1
 
+    n = 0
+    for n in range(len(txtDelIndex)-1, -1, -1):
+        del txtList[txtDelIndex[n]]
+    
+    return ''.join(txtList)
+        
+    
 
 
 
 i = 0
 for i in range(len(cmd)):
     charIterResult = ''
-    charIterTime = 0
-    for char in cmd[i]:
+    charIterTime = 0    
+    cmdOperateObj = rmCharInStr(cmd[i],'\n')
+    for char in cmdOperateObj:
         charIterTime += 1
         if char == "(":
             break
@@ -49,16 +88,19 @@ for i in range(len(cmd)):
             charIterResult = charIterResult + char
     # detect each cmd's function name
 
-    if charIterResult == ('\n' or ''):
-        print("func name Iter DONE")
-        # end the func name iterate
+    if cmdOperateObj == '':
+        print('SKIP: blank argument')
+
+    elif ((cmdOperateObj)[len(cmdOperateObj)-1] != ')'):
+        print('ERROR: '+cmd[i]+' syntax error: can\'t detect \')\' at the end')
+        ifError = True
         
     elif cmd_map[charIterResult]:
         varIterStart = charIterTime
         varIterTime = 0
         varIterResult = ''
-        for varIterTime in range(len(cmd[i])-1-varIterStart):
-            varIterResult = varIterResult + (cmd[i])[varIterStart+varIterTime]
+        for varIterTime in range(len(cmdOperateObj)-1-varIterStart):
+            varIterResult = varIterResult + (cmdOperateObj)[varIterStart+varIterTime]
             varIterTime += 1
         varList = varIterResult.split(',')
         # detect function's input var
@@ -76,9 +118,22 @@ for i in range(len(cmd)):
 
         cmd_map[charIterResult](*varArray)
         # execute command
+
     else:
-        print("ERROR: "+cmd[i]+": syntax error")            
+        print("ERROR: "+cmd[i]+": syntax error, can't detect function name")
+        ifError = True
     i = i + 1
 
-with open('output.svg', 'a', encoding='utf-8') as file:
+with open(tmpFileName, 'a', encoding='utf-8') as file:
             file.write('</svg>')
+
+if ifError == True:
+    os.remove(tmpFileName)
+    sys.exit(1)
+else:
+    with open(tmpFileName, 'r', encoding='utf-8') as tmpFile:
+        with open(outputFileName, 'w', encoding='utf-8') as outputFile:
+            outputFile.write(tmpFile.read())
+
+    os.remove(tmpFileName)
+
