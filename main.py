@@ -1,6 +1,7 @@
 #!/usr/bin/python
 import sys
 import os
+import json
 
 # read the cmd file, divide text into a list 'cmd'
 with open('cmd', 'r', encoding='utf-8') as file:
@@ -23,17 +24,40 @@ with open(tmpFileName, 'w', encoding='utf-8') as file:
 
 ifError = False
 
+def dictConvertToKeyEqualValueSyntax(dic):
+    result = ''
+    for key, value in dic.items():
+        result += f"{key}:{value},"
+    result = result[:(len(result)-1)] 
+    return result
+
 
 # FUNC DEFINITION PART
-def dot(x,y,r,colorHEX):
-
-    if (isinstance(x, int) & isinstance(y, int) & isinstance(r,int) & isinstance(colorHEX,str)):
+def dot(argList):
+    if len(argList) > 4:
+        argPos = argList[:4]
+        argKw = argList[4]
+        x = int(argPos[0])
+        y = int(argPos[1])
+        r = int(argPos[2])
+        colorHEX = argPos[3]
+        addWord = json.loads(argKw)
         with open(tmpFileName, 'a', encoding='utf-8') as file:
-            file.write('<circle cx=\"' +str(x)+ '\" cy=\"' +str(y)+ '\" r=\"' +str(r)+ '\" fill=\"' +colorHEX+ '\"/>\n')
-
+            file.write('<circle cx=\"' +str(x)+ '\" cy=\"' +str(y)+ '\" r=\"' +str(r)+ '\" fill=\"' +colorHEX+ '\" style=\"' +dictConvertToKeyEqualValueSyntax(addWord)+ '\" />\n')
+    elif len(argList) == 4:
+        argPos = argList
+        x = int(argPos[0])
+        y = int(argPos[1])
+        r = int(argPos[2])
+        colorHEX = argPos[3]
+        with open(tmpFileName, 'a', encoding='utf-8') as file:
+            file.write('<circle cx=\"' +str(x)+ '\" cy=\"' +str(y)+ '\" r=\"' +str(r)+ '\" fill=\"' +colorHEX+ '\" />\n')
     else:
-        print("ERROR: dot(" +str(x)+ "," +str(y)+ "," +str(r)+ "," +str(colorHEX)+ "): type error")
-        ifError = True
+        print("ERROR: dot(" +argList+ "): syntax error")
+
+#    else:
+#        print("ERROR: dot(" +str(x)+ "," +str(y)+ "," +str(r)+ "," +str(colorHEX)+ "): type error")
+#        ifError = True
 
 def line(x1,y1,x2,y2,width,colorHEX):
     if (isinstance(x1,int) & isinstance(y1,int) & isinstance(x2,int) & isinstance(y2,int) & isinstance(width,int) & isinstance(colorHEX,str)):
@@ -52,6 +76,13 @@ cmd_map ={
 def isIntConvertible(v):
     try:
         int(v)
+        return True
+    except (ValueError, TypeError):
+        return False
+
+def isDictConvertible(v):
+    try:
+        json.loads(v)
         return True
     except (ValueError, TypeError):
         return False
@@ -105,18 +136,20 @@ for i in range(len(cmd)):
         varList = varIterResult.split(',')
         # detect function's input var
         
-        varArray=[]
-        varListItemIndex=0
-        for varListItemIndex in range(len(varList)):
-            if isIntConvertible(varList[varListItemIndex]):
-                varArray.append(int(varList[varListItemIndex]))
-            else:
-                varArray.append(varList[varListItemIndex])
-            varListItemIndex += 1
-        print(varArray)
+        #varArray=[]
+        #varListItemIndex=0
+        #for varListItemIndex in range(len(varList)):
+        #    if isIntConvertible(varList[varListItemIndex]):
+        #        varArray.append(int(varList[varListItemIndex]))
+        #    elif isDictConvertible(varList[varListItemIndex]):
+        #       varArray.append(json.loads(varList[varListItemIndex]))
+        #    else:
+        #        varArray.append(varList[varListItemIndex])
+        #    varListItemIndex += 1
+        #print(varArray)
         # convert varList into varArray
 
-        cmd_map[charIterResult](*varArray)
+        cmd_map[charIterResult](varList)
         # execute command
 
     else:
