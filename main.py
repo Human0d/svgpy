@@ -3,76 +3,32 @@ import sys
 import os
 import json
 
-# read the cmd file, divide text into a list 'cmd'
+# Read the cmd file Section
 with open('cmd', 'r', encoding='utf-8') as file:
     cmd = (file.read()).split(';')
 print(cmd)
 
 
-svgW=200
-svgH=200
+svgW=500
+svgH=500
 
 tmpFileName = '#tmp.svg'
 outputFileName = 'output.svg'
 
+
+# Clean tmpfile Section
 if os.path.exists(tmpFileName):
     os.remove(tmpFileName)
 
+
+# Start tmpfile writing Section
 with open(tmpFileName, 'w', encoding='utf-8') as file:
             file.write('<svg width=\"' +str(svgW)+ '\" height=\"' +str(svgH)+ '\">\n')
 
-
 ifError = False
-
-def dictConvertToKeyEqualValueSyntax(dic):
-    result = ''
-    for key, value in dic.items():
-        result += f"{key}:{value},"
-    result = result[:(len(result)-1)] 
-    return result
 
 
 # FUNC DEFINITION PART
-def dot(argList):
-    if len(argList) > 4:
-        argPos = argList[:4]
-        argKw = argList[4]
-        x = int(argPos[0])
-        y = int(argPos[1])
-        r = int(argPos[2])
-        colorHEX = argPos[3]
-        addWord = json.loads(argKw)
-        with open(tmpFileName, 'a', encoding='utf-8') as file:
-            file.write('<circle cx=\"' +str(x)+ '\" cy=\"' +str(y)+ '\" r=\"' +str(r)+ '\" fill=\"' +colorHEX+ '\" style=\"' +dictConvertToKeyEqualValueSyntax(addWord)+ '\" />\n')
-    elif len(argList) == 4:
-        argPos = argList
-        x = int(argPos[0])
-        y = int(argPos[1])
-        r = int(argPos[2])
-        colorHEX = argPos[3]
-        with open(tmpFileName, 'a', encoding='utf-8') as file:
-            file.write('<circle cx=\"' +str(x)+ '\" cy=\"' +str(y)+ '\" r=\"' +str(r)+ '\" fill=\"' +colorHEX+ '\" />\n')
-    else:
-        print("ERROR: dot(" +argList+ "): syntax error")
-
-#    else:
-#        print("ERROR: dot(" +str(x)+ "," +str(y)+ "," +str(r)+ "," +str(colorHEX)+ "): type error")
-#        ifError = True
-
-def line(x1,y1,x2,y2,width,colorHEX):
-    if (isinstance(x1,int) & isinstance(y1,int) & isinstance(x2,int) & isinstance(y2,int) & isinstance(width,int) & isinstance(colorHEX,str)):
-        with open(tmpFileName, 'a', encoding='utf-8') as file:
-            file.write('<line x1=\"' +str(x1)+ '\" y1=\"' +str(y1)+ '\" x2=\"' +str(x2)+ '\" y2=\"' +str(y2)+ '\" stroke-width=\"' +str(width)+ '\" stroke=\"' +colorHEX+ '\" />\n')
-    else:
-        print("ERROR: line(" +str(x1)+ ',' +str(y1)+ ',' +str(x2)+ ',' +str(y2)+ ',' +str(width)+ ',' +colorHEX+ '): type error')
-        ifError = True
-    
-# DETECT PART
-cmd_map ={
-    "dot": dot,
-    'line': line,
-}
-
 def isIntConvertible(v):
     try:
         int(v)
@@ -101,11 +57,75 @@ def rmCharInStr(txt, char):
         del txtList[txtDelIndex[n]]
     
     return ''.join(txtList)
+
+def dictConvertToKeyEqualValueSyntax(dic):
+    result = ''
+    for key, value in dic.items():
+        result += f"{key}:{value},"
+    result = result[:(len(result)-1)] 
+    return result
+
+
+# Syntax function define part
+def dot(argList):
+    if isIntConvertible(argList[0])&isIntConvertible(argList[1])&isIntConvertible(argList[2]):
+        argPos = argList[:4]
+        x = int(argPos[0])
+        y = int(argPos[1])
+        r = int(argPos[2])
+        colorHEX = argPos[3]
+
+        if len(argList) > 4:
+            argKw = argList[4]
+            addtionalWord = json.loads(argKw)
+            with open(tmpFileName, 'a', encoding='utf-8') as file:
+                file.write('<circle cx=\"' +str(x)+ '\" cy=\"' +str(y)+ '\" r=\"' +str(r)+ '\" fill=\"' +colorHEX+ '\" style=\"' +dictConvertToKeyEqualValueSyntax(addtionalWord)+ '\" />\n')
+        elif len(argList) == 4:
+            with open(tmpFileName, 'a', encoding='utf-8') as file:
+                file.write('<circle cx=\"' +str(x)+ '\" cy=\"' +str(y)+ '\" r=\"' +str(r)+ '\" fill=\"' +colorHEX+ '\" />\n')
+        else:
+            print("ERROR: dot(" +argList+ "): argument count error")
+            ifError = True
+
+    else:
+        print("ERROR: dot(" +argList+ "): type error")
+        ifError = True
         
+def line(argList):
+    if isIntConvertible(argList[0])&isIntConvertible(argList[1])&isIntConvertible(argList[2])&isIntConvertible(argList[3])&isIntConvertible(argList[4]):
+        argPos = argList[:6]
+        x1 = int(argPos[0])
+        y1 = int(argPos[1])
+        x2 = int(argPos[2])
+        y2 = int(argPos[3])
+        width = int(argPos[4])
+        colorHEX = argPos[5]
+
+        if len(argList) > 6:
+            argKw = argList[6]
+            addtionalWord = json.loads(argKw)
+            with open(tmpFileName, 'a', encoding='utf-8') as file:
+                file.write('<line x1=\"' +str(x1)+ '\" y1=\"' +str(y1)+ '\" x2=\"' +str(x2)+ '\" y2=\"' +str(y2)+ '\" stroke-width=\"' +str(width)+ '\" stroke=\"' +colorHEX+ '\" style=\"' +dictConvertToKeyEqualValueSyntax(addtionalWord)+ '\" />\n')
+        elif len(argList) == 6:
+            with open(tmpFileName, 'a', encoding='utf-8') as file:
+                file.write('<line x1=\"' +str(x1)+ '\" y1=\"' +str(y1)+ '\" x2=\"' +str(x2)+ '\" y2=\"' +str(y2)+ '\" stroke-width=\"' +str(width)+ '\" stroke=\"' +colorHEX+ '\" />\n')
+        else:
+            print("ERROR: line(" +argList+ "): argument count error")
+            ifError = True
+
+    else:
+        print("ERROR: line(" +argList+ "): type error")
+        ifError = True
+
     
+# DETECT PART
+cmd_map ={
+    "dot": dot,
+    'line': line,
+}
 
-
-
+        
+# Main Part
 i = 0
 for i in range(len(cmd)):
     charIterResult = ''
@@ -134,20 +154,6 @@ for i in range(len(cmd)):
             varIterResult = varIterResult + (cmdOperateObj)[varIterStart+varIterTime]
             varIterTime += 1
         varList = varIterResult.split(',')
-        # detect function's input var
-        
-        #varArray=[]
-        #varListItemIndex=0
-        #for varListItemIndex in range(len(varList)):
-        #    if isIntConvertible(varList[varListItemIndex]):
-        #        varArray.append(int(varList[varListItemIndex]))
-        #    elif isDictConvertible(varList[varListItemIndex]):
-        #       varArray.append(json.loads(varList[varListItemIndex]))
-        #    else:
-        #        varArray.append(varList[varListItemIndex])
-        #    varListItemIndex += 1
-        #print(varArray)
-        # convert varList into varArray
 
         cmd_map[charIterResult](varList)
         # execute command
@@ -157,9 +163,11 @@ for i in range(len(cmd)):
         ifError = True
     i = i + 1
 
+# Finish tmpfile writing Section
 with open(tmpFileName, 'a', encoding='utf-8') as file:
             file.write('</svg>')
 
+# Write into outputfile Section
 if ifError == True:
     os.remove(tmpFileName)
     sys.exit(1)

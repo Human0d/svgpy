@@ -37,7 +37,4 @@ dot(x,y,r,colorHEX,{style})
 line(x1,y2,x2,y2,width,colorHEX,{style})
 
 TODO:
-- 优化函数参数的tokenizer逻辑（先根据参数元素分配变量，检测语法，再检测参数类型，转换类型，最后输出)
-- 补全函数的类型检测报错系统
-- 把line函数也改成支持不定参数
 - --参考json.loads方法把附加参数的json格式替换为别的格式，实现从str到dict的类型转换--
